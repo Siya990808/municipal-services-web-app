@@ -1,0 +1,50 @@
+﻿@model List<MunicipalServicesWebApp.Models.Issue>
+
+@{
+    ViewData["Title"] = "User Dashboard";
+}
+
+<h2>Welcome, @User.Identity.Name 👋</h2>
+
+<div class="card mt-3 p-3">
+    <h4>User Bio Information</h4>
+    <p><strong>Username:</strong> @User.Identity.Name</p>
+</div>
+
+<div class="card mt-3 p-3">
+    <h4>Your Reported Issues</h4>
+    @if (Model.Count == 0)
+    {
+        <p>You have not reported any issues yet.</p>
+    }
+    else
+    {
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Issue ID</th>
+                    <th>Location</th>
+                    <th>Category</th>
+                    <th>Date Reported</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var issue in Model)
+                {
+                    <tr>
+                        <td>@issue.IssueId</td>
+                        <td>@issue.Location</td>
+                        <td>@issue.Category</td>
+                        <td>@issue.DateReported.ToString("yyyy-MM-dd")</td>
+                        <td>@issue.Status</td>
+                        <td>
+                            <a asp-controller="Dashboard" asp-action="Details" asp-route-id="@issue.IssueId" class="btn btn-sm btn-info">Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

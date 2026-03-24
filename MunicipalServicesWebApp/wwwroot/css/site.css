@@ -1,0 +1,209 @@
+/* Banner Section */
+/*.banner {
+    position: relative;
+    height: 250px;*/ /* Adjust as needed */
+    /*background: url('/images/SAFlag.JPG') no-repeat center center;
+    background-size: cover;*/ /* Keeps aspect ratio, fills container */
+    /*color: white;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}*/
+
+
+
+/* Page Background */
+body {
+    background-color: #f5f0e6;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Description Section */
+.description-container {
+    background-color: white;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 12px;
+    width: 70%;
+    max-width: 900px;
+    text-align: center;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+    .description-container p {
+        font-size: 1.2rem;
+        color: #4a3f35; 
+        line-height: 1.6;
+    }
+
+
+.navbar-sa {
+    background: url('/images/Pattern.jpg') no-repeat center center;
+    background-size: cover; 
+    color: white;
+}
+
+    .navbar-sa .nav-link,
+    .navbar-sa .navbar-brand {
+        color: white !important; 
+        font-weight: bold;
+    }
+
+        .navbar-sa .nav-link:hover {
+            color: #ffd700 !important; 
+        }
+
+.navbar-icons {
+    display: flex;
+    gap: 20px;
+}
+
+
+.icon-link {
+    color: white;
+    font-size: 1.5rem;
+    transition: color 0.3s ease;
+}
+
+    .icon-link:hover {
+        color: #ffd700; 
+    }
+
+.navbar-sa .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.navbar-sa .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba%28255, 255, 255, 1%29' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+/* Side Menu Styling */
+.side-menu {
+    height: 100%; 
+    width: 0; 
+    position: fixed;
+    top: 0;
+    right: 0; 
+    background-color: #f5f0e6; 
+    overflow-x: hidden;
+    transition: 0.4s; 
+    box-shadow: -4px 0 8px rgba(0,0,0,0.2);
+    padding-top: 60px;
+    z-index: 1050; 
+}
+
+    .side-menu .close-btn {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 2rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #4a3f35; 
+    }
+
+    .side-menu ul.menu-options {
+        list-style: none;
+        padding: 0 20px;
+    }
+
+        .side-menu ul.menu-options li {
+            margin: 20px 0;
+        }
+
+            .side-menu ul.menu-options li a {
+                color: #4a3f35;
+                text-decoration: none;
+                font-size: 1.2rem;
+                font-weight: bold;
+            }
+
+                .side-menu ul.menu-options li a:hover {
+                    color: #ffd700; 
+                }
+
+
+.description-container .auth-title {
+    margin-bottom: 25px;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #4a3f35;
+}
+
+
+.pattern-btn {
+    background: url('/images/Pattern.jpg') no-repeat center center;
+    background-size: cover;
+    color: white; 
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+    width: 100%; 
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+    .pattern-btn:hover {
+        filter: brightness(1.1); 
+    }
+.form-container {
+    background-color: white;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 12px;
+    width: 70%;
+    max-width: 900px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+.progress {
+    height: 25px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background-color: #007bff;
+    font-weight: bold;
+    text-align: center;
+    line-height: 25px;
+}
+
+.menu-logout {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    padding: 0 20px;
+}
+
+.logout-btn {
+    background: none;
+    border: none;
+    color: #4a3f35; 
+    text-decoration: none;
+    font-size: 1.2rem; 
+    font-weight: bold; 
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.3s ease; 
+    display: flex;
+    align-items: center;
+}
+
+    .logout-btn:hover {
+        color: #ffd700; 
+    }
+
+    .logout-btn i {
+        margin-right: 8px;
+        font-size: 1rem;
+    }

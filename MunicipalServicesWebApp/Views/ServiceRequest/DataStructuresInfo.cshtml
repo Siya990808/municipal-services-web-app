@@ -1,0 +1,363 @@
+@model MunicipalServicesWebApp.Controllers.DataStructuresInfoViewModel
+@{
+    ViewData["Title"] = "Data Structures Information";
+}
+
+<div class="data-structures-info-container">
+    <h2 class="page-title">
+        <i class="fas fa-code-branch"></i> Advanced Data Structures Implementation
+    </h2>
+
+    <!-- Overview -->
+    <div class="overview-section card p-4 mb-4">
+        <h4><i class="fas fa-chart-pie"></i> Implementation Overview</h4>
+        <div class="row text-center">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h3>@Model.TotalIssues</h3>
+                        <p>Total Requests</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h3>@Model.BSTCount</h3>
+                        <p>BST Nodes</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <h3>@Model.AVLCount</h3>
+                        <p>AVL Nodes</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <h3>@Model.HeapCount</h3>
+                        <p>Heap Items</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Structures Details -->
+    <div class="data-structures-details">
+        <div class="row">
+            <!-- Binary Search Tree -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-tree"></i> Binary Search Tree (BST)</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Implementation Details:</h6>
+                        <ul>
+                            <li><strong>Structure:</strong> Hierarchical tree structure</li>
+                            <li><strong>Search Complexity:</strong> O(log n) average, O(n) worst case</li>
+                            <li><strong>Insert Complexity:</strong> O(log n) average, O(n) worst case</li>
+                            <li><strong>Use Case:</strong> Efficient searching by request ID</li>
+                        </ul>
+                        
+                        <h6>Operations:</h6>
+                        <div class="code-snippet bg-light p-3 rounded">
+                            <small>
+                                <strong>Search:</strong> Recursively traverse left/right based on ID comparison<br>
+                                <strong>Insert:</strong> Find correct position maintaining BST property<br>
+                                <strong>Traversal:</strong> In-order returns sorted requests
+                            </small>
+                        </div>
+
+                        <div class="mt-3">
+                            <h6>Advantages:</h6>
+                            <span class="badge bg-success me-1">Fast Search</span>
+                            <span class="badge bg-success me-1">Ordered Data</span>
+                            <span class="badge bg-success me-1">Dynamic Size</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AVL Tree -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-balance-scale"></i> AVL Tree</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Implementation Details:</h6>
+                        <ul>
+                            <li><strong>Structure:</strong> Self-balancing BST</li>
+                            <li><strong>Search Complexity:</strong> O(log n) guaranteed</li>
+                            <li><strong>Insert Complexity:</strong> O(log n) with rotations</li>
+                            <li><strong>Use Case:</strong> Guaranteed performance for sorted requests</li>
+                        </ul>
+                        
+                        <h6>Balance Factor:</h6>
+                        <div class="code-snippet bg-light p-3 rounded">
+                            <small>
+                                <strong>Balance Factor:</strong> height(left) - height(right)<br>
+                                <strong>Rotations:</strong> Left, Right, Left-Right, Right-Left<br>
+                                <strong>Rebalancing:</strong> When |balance factor| > 1
+                            </small>
+                        </div>
+
+                        <div class="mt-3">
+                            <h6>Advantages:</h6>
+                            <span class="badge bg-info me-1">Guaranteed O(log n)</span>
+                            <span class="badge bg-info me-1">Always Balanced</span>
+                            <span class="badge bg-info me-1">Fast Operations</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Heap -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0"><i class="fas fa-sort-amount-down"></i> Priority Queue (Max Heap)</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Implementation Details:</h6>
+                        <ul>
+                            <li><strong>Structure:</strong> Complete binary tree as array</li>
+                            <li><strong>Peek Complexity:</strong> O(1)</li>
+                            <li><strong>Insert/Extract:</strong> O(log n)</li>
+                            <li><strong>Use Case:</strong> Processing requests by priority</li>
+                        </ul>
+                        
+                        <h6>Heap Operations:</h6>
+                        <div class="code-snippet bg-light p-3 rounded">
+                            <small>
+                                <strong>Enqueue:</strong> Add to end, bubble up<br>
+                                <strong>Dequeue:</strong> Remove root, bubble down<br>
+                                <strong>Priority:</strong> Based on status + age
+                            </small>
+                        </div>
+
+                        <div class="mt-3">
+                            <h6>Priority Order:</h6>
+                            <span class="badge bg-danger me-1">Emergency (100)</span>
+                            <span class="badge bg-warning me-1">High (80)</span>
+                            <span class="badge bg-info me-1">Medium (60)</span>
+                            <span class="badge bg-secondary me-1">Low (40)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graph -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-project-diagram"></i> Graph</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Implementation Details:</h6>
+                        <ul>
+                            <li><strong>Structure:</strong> Adjacency list</li>
+                            <li><strong>Space Complexity:</strong> O(V + E)</li>
+                            <li><strong>BFS/DFS Complexity:</strong> O(V + E)</li>
+                            <li><strong>Use Case:</strong> Request dependencies and relationships</li>
+                        </ul>
+                        
+                        <h6>Graph Algorithms:</h6>
+                        <div class="code-snippet bg-light p-3 rounded">
+                            <small>
+                                <strong>BFS:</strong> Queue-based level-order traversal<br>
+                                <strong>DFS:</strong> Stack-based depth-first traversal<br>
+                                <strong>Dependencies:</strong> Directed edges between requests
+                            </small>
+                        </div>
+
+                        <div class="mt-3">
+                            <h6>Traversal Types:</h6>
+                            <span class="badge bg-success me-1">BFS</span>
+                            <span class="badge bg-warning me-1">DFS</span>
+                            <span class="badge bg-info me-1">Dependency Analysis</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Red-Black Tree -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-project-diagram"></i> Red-Black Tree</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Implementation Details:</h6>
+                        <ul>
+                            <li><strong>Structure:</strong> Self-balancing BST with color property</li>
+                            <li><strong>Operations Complexity:</strong> O(log n) guaranteed</li>
+                            <li><strong>Range Search:</strong> O(log n + k)</li>
+                            <li><strong>Use Case:</strong> Efficient range queries</li>
+                        </ul>
+                        
+                        <h6>Properties:</h6>
+                        <div class="code-snippet bg-light p-3 rounded">
+                            <small>
+                                1. Every node is RED or BLACK<br>
+                                2. Root is always BLACK<br>
+                                3. No two RED nodes adjacent<br>
+                                4. Black height same for all paths<br>
+                                5. NIL leaves are BLACK
+                            </small>
+                        </div>
+
+                        <div class="mt-3">
+                            <h6>Advantages:</h6>
+                            <span class="badge bg-dark me-1">Efficient Inserts</span>
+                            <span class="badge bg-dark me-1">Fast Range Search</span>
+                            <span class="badge bg-dark me-1">Balanced</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Comparison -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-tachometer-alt"></i> Performance Comparison</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Data Structure</th>
+                                        <th>Search</th>
+                                        <th>Insert</th>
+                                        <th>Space</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>BST</td>
+                                        <td>O(log n)*</td>
+                                        <td>O(log n)*</td>
+                                        <td>O(n)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>AVL Tree</td>
+                                        <td>O(log n)</td>
+                                        <td>O(log n)</td>
+                                        <td>O(n)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Red-Black Tree</td>
+                                        <td>O(log n)</td>
+                                        <td>O(log n)</td>
+                                        <td>O(n)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Heap</td>
+                                        <td>O(n)</td>
+                                        <td>O(log n)</td>
+                                        <td>O(n)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Graph</td>
+                                        <td>O(V + E)</td>
+                                        <td>O(1)</td>
+                                        <td>O(V + E)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <small class="text-muted">* Average case, O(n) worst case for unbalanced BST</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Implementation Notes -->
+    <div class="implementation-notes card p-4 mt-4">
+        <h5><i class="fas fa-clipboard-list"></i> Implementation Notes</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Design Decisions:</h6>
+                <ul>
+                    <li>Used multiple data structures to demonstrate different use cases</li>
+                    <li>BST for simple searching, AVL for guaranteed performance</li>
+                    <li>Heap for priority-based processing</li>
+                    <li>Graph for relationship modeling</li>
+                    <li>Red-Black Tree for efficient range queries</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Real-world Applications:</h6>
+                <ul>
+                    <li><strong>BST/AVL:</strong> Database indexing, file systems</li>
+                    <li><strong>Heap:</strong> Task scheduling, emergency services</li>
+                    <li><strong>Graph:</strong> Social networks, dependency management</li>
+                    <li><strong>Red-Black Tree:</strong> Java TreeMap, C++ map</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-controller="ServiceRequest" asp-action="Index" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Service Requests
+        </a>
+    </div>
+</div>
+
+<style>
+    .data-structures-info-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #3498db;
+    }
+
+    .overview-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+    }
+
+    .implementation-notes {
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+    }
+
+    .card {
+        transition: transform 0.3s ease;
+        border-radius: 10px;
+    }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    .code-snippet {
+        font-family: 'Courier New', monospace;
+        border-left: 3px solid #3498db;
+    }
+
+    .table th {
+        background-color: #6c757d;
+        color: white;
+    }
+</style>

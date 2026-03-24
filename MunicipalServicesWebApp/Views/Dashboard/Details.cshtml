@@ -1,0 +1,23 @@
+﻿@model MunicipalServicesWebApp.Models.Issue
+
+@{
+    ViewData["Title"] = "Issue Details";
+}
+
+<h2>Issue Details</h2>
+
+<div class="card mt-3 p-3">
+    <p><strong>Issue ID:</strong> @Model.IssueId</p>
+    <p><strong>Location:</strong> @Model.Location</p>
+    <p><strong>Category:</strong> @Model.Category</p>
+    <p><strong>Description:</strong></p>
+    <p>@Model.Description</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+    <p><strong>Date Reported:</strong> @Model.DateReported.ToString("yyyy-MM-dd")</p>
+    @if (!string.IsNullOrEmpty(Model.AttachmentPath))
+    {
+        <p><strong>Attachment:</strong> <a href="@Url.Content($"~/uploads/{System.IO.Path.GetFileName(Model.AttachmentPath)}")" target="_blank">View File</a></p>
+    }
+</div>
+
+<a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary mt-3">Back to Dashboard</a>

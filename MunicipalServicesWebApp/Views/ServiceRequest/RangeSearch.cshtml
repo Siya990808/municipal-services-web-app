@@ -1,0 +1,204 @@
+@model MunicipalServicesWebApp.Controllers.RangeSearchViewModel
+@{
+    ViewData["Title"] = "Range Search - Service Requests";
+}
+
+<div class="range-search-container">
+    <h2 class="page-title">
+        <i class="fas fa-search-plus"></i> Range Search
+    </h2>
+
+    <!-- Search Form -->
+    <div class="search-form card p-4 mb-4">
+        <h4>Search Requests by ID Range</h4>
+        <p class="text-muted">Using Red-Black Tree for efficient range queries (O(log n + k))</p>
+        <form asp-controller="ServiceRequest" asp-action="RangeSearch" method="get" class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label">From ID</label>
+                <input type="number" class="form-control" name="low" value="@Model.Low" min="1" required />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">To ID</label>
+                <input type="number" class="form-control" name="high" value="@Model.High" min="1" required />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.SearchPerformed)
+    {
+        <div class="search-results">
+            <h4 class="mb-4">
+                Range Search Results: IDs @Model.Low to @Model.High
+                <span class="badge bg-info">@Model.Results.Count requests found</span>
+            </h4>
+
+            @if (Model.Results.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Location</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Date Reported</th>
+                                <th>Assigned To</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var request in Model.Results)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>#@request.IssueId</strong>
+                                        @if (request.IssueId == Model.Low || request.IssueId == Model.High)
+                                        {
+                                            <span class="badge bg-warning ms-1">Boundary</span>
+                                        }
+                                    </td>
+                                    <td>@request.Location</td>
+                                    <td>@request.Category</td>
+                                    <td>@request.Description</td>
+                                    <td>
+                                        <span class="badge bg-@(request.Status == "Resolved" ? "success" : request.Status == "In Progress" ? "primary" : request.Status == "Emergency" ? "danger" : "secondary")">
+                                            @request.Status
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(request.Priority == "Emergency" ? "danger" : request.Priority == "High" ? "warning" : request.Priority == "Medium" ? "info" : "secondary")">
+                                            @request.Priority
+                                        </span>
+                                    </td>
+                                    <td>@request.DateReported.ToString("MMM dd, yyyy")</td>
+                                    <td>@request.AssignedTo</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Statistics -->
+                <div class="range-statistics card p-3 mt-4">
+                    <h5><i class="fas fa-chart-bar"></i> Range Statistics</h5>
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h6 class="text-primary">@Model.Results.Count(r => r.Status == "Resolved")</h6>
+                            <p class="text-muted">Resolved</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-warning">@Model.Results.Count(r => r.Status == "In Progress")</h6>
+                            <p class="text-muted">In Progress</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-info">@Model.Results.Count(r => r.Priority == "High")</h6>
+                            <p class="text-muted">High Priority</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-danger">@Model.Results.Count(r => r.Priority == "Emergency")</h6>
+                            <p class="text-muted">Emergency</p>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning text-center">
+                    <i class="fas fa-search fa-3x mb-3"></i>
+                    <h4>No Requests Found</h4>
+                    <p>No service requests found in the specified ID range (@Model.Low - @Model.High).</p>
+                </div>
+            }
+
+            <!-- Red-Black Tree Explanation -->
+            <div class="rb-tree-explanation card p-4 mt-4">
+                <h5><i class="fas fa-info-circle"></i> About Red-Black Trees</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Advantages for Range Search:</h6>
+                        <ul>
+                            <li><strong>Balanced Structure:</strong> Guaranteed O(log n) search time</li>
+                            <li><strong>Efficient Range Queries:</strong> O(log n + k) where k is number of results</li>
+                            <li><strong>Self-balancing:</strong> Maintains balance after insertions/deletions</li>
+                            <li><strong>Memory Efficient:</strong> Only requires one extra bit per node (color)</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Properties:</h6>
+                        <ul>
+                            <li>Every node is either red or black</li>
+                            <li>The root is always black</li>
+                            <li>All leaves (NIL) are black</li>
+                            <li>Red nodes cannot have red children</li>
+                            <li>Every path from a node to its leaves has same number of black nodes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="text-center mt-4">
+        <a asp-controller="ServiceRequest" asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <a asp-controller="ServiceRequest" asp-action="Search" class="btn btn-info ms-2">
+            <i class="fas fa-search"></i> Single Search
+        </a>
+    </div>
+</div>
+
+<style>
+    .range-search-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #3498db;
+    }
+
+    .search-form {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+    }
+
+    .range-statistics {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .rb-tree-explanation {
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+    }
+
+    .card {
+        transition: transform 0.3s ease;
+        border-radius: 10px;
+    }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+    .table th {
+        background-color: #3498db;
+        color: white;
+    }
+</style>

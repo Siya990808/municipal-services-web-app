@@ -1,0 +1,427 @@
+@model MunicipalServicesWebApp.Controllers.ServiceRequestViewModel
+@{
+    ViewData["Title"] = "Service Request Status";
+}
+
+<div class="service-requests-container">
+    <h2 class="page-title">
+        <i class="fas fa-tasks"></i> Service Request Status
+    </h2>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">@Model.UserRequests.Count</h4>
+                            <p class="card-text">Your Requests</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-list fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">@Model.StatusStatistics.GetValueOrDefault("Resolved", 0)</h4>
+                            <p class="card-text">Resolved</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">@Model.StatusStatistics.GetValueOrDefault("In Progress", 0)</h4>
+                            <p class="card-text">In Progress</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-spinner fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">@Model.StatusStatistics.GetValueOrDefault("Emergency", 0)</h4>
+                            <p class="card-text">Emergency</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions card p-4 mb-4">
+        <h4><i class="fas fa-bolt"></i> Quick Actions</h4>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                        <h5>Search Requests</h5>
+                        <p class="text-muted">Find specific requests by ID</p>
+                        <a asp-controller="ServiceRequest" asp-action="RangeSearch" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-sitemap fa-3x text-success mb-3"></i>
+                        <h5>Graph Analysis</h5>
+                        <p class="text-muted">Analyze request dependencies</p>
+                        <a asp-controller="ServiceRequest" asp-action="GraphAnalysis" class="btn btn-success">
+                            <i class="fas fa-project-diagram"></i> Analyze
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-sort-amount-down fa-3x text-warning mb-3"></i>
+                        <h5>Priority Queue</h5>
+                        <p class="text-muted">Process high-priority requests</p>
+                        @if (Model.NextPriorityRequest != null)
+                        {
+                            <form asp-controller="ServiceRequest" asp-action="ProcessNextPriority" method="post">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-forward"></i> Process Next
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button class="btn btn-warning" disabled>
+                                <i class="fas fa-forward"></i> No Requests
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Priority Queue Section -->
+    @if (Model.HeapRequests.Count > 0)
+    {
+        <div class="priority-queue-section card p-4 mb-4">
+            <h4><i class="fas fa-sort-amount-down"></i> Priority Queue (Heap)</h4>
+            <p class="text-muted">Requests sorted by priority using Max Heap</p>
+            
+            @if (Model.NextPriorityRequest != null)
+            {
+                <div class="alert alert-info">
+                    <strong>Next Priority Request:</strong> #@Model.NextPriorityRequest.IssueId - @Model.NextPriorityRequest.Description 
+                    <span class="badge bg-@(Model.NextPriorityRequest.Priority == "Emergency" ? "danger" : "warning")">
+                        @Model.NextPriorityRequest.Priority
+                    </span>
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Reported</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.HeapRequests.OrderByDescending(r => r.Priority == "Emergency" ? 100 : r.Priority == "High" ? 80 : r.Priority == "Medium" ? 60 : 40))
+                        {
+                            <tr>
+                                <td>@request.IssueId</td>
+                                <td>@request.Description</td>
+                                <td>
+                                    <span class="badge bg-@(request.Priority == "Emergency" ? "danger" : request.Priority == "High" ? "warning" : request.Priority == "Medium" ? "info" : "secondary")">
+                                        @request.Priority
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-@(request.Status == "Resolved" ? "success" : request.Status == "In Progress" ? "primary" : "secondary")">
+                                        @request.Status
+                                    </span>
+                                </td>
+                                <td>@request.DateReported.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <!-- Your Service Requests -->
+    <div class="user-requests-section card p-4 mb-4">
+        <h4><i class="fas fa-user"></i> Your Service Requests</h4>
+        
+        @if (Model.UserRequests.Count == 0)
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> You haven't reported any service requests yet.
+                <a asp-controller="Account" asp-action="ReportIssues" class="alert-link">Report an issue</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Location</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Date Reported</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.UserRequests)
+                        {
+                            <tr>
+                                <td>@request.IssueId</td>
+                                <td>@request.Location</td>
+                                <td>@request.Category</td>
+                                <td>@request.Description</td>
+                                <td>
+                                    <span class="badge bg-@(request.Status == "Resolved" ? "success" : request.Status == "In Progress" ? "primary" : request.Status == "Emergency" ? "danger" : "secondary")">
+                                        @request.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-@(request.Priority == "Emergency" ? "danger" : request.Priority == "High" ? "warning" : request.Priority == "Medium" ? "info" : "secondary")">
+                                        @request.Priority
+                                    </span>
+                                </td>
+                                <td>@request.DateReported.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#detailsModal@(request.IssueId)">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        @if (request.Status != "Resolved")
+                                        {
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus(@request.IssueId, 'In Progress')">Mark In Progress</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus(@request.IssueId, 'Resolved')">Mark Resolved</a></li>
+                                                </ul>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Details Modal -->
+                                    <div class="modal fade" id="detailsModal@(request.IssueId)" tabindex="-1">
+                                        <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Request Details #@request.IssueId</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <p><strong>Location:</strong> @request.Location</p>
+                                                            <p><strong>Category:</strong> @request.Category</p>
+                                                            <p><strong>Priority:</strong> 
+                                                                <span class="badge bg-@(request.Priority == "Emergency" ? "danger" : request.Priority == "High" ? "warning" : request.Priority == "Medium" ? "info" : "secondary")">
+                                                                    @request.Priority
+                                                                </span>
+                                                            </p>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <p><strong>Status:</strong> 
+                                                                <span class="badge bg-@(request.Status == "Resolved" ? "success" : request.Status == "In Progress" ? "primary" : "secondary")">
+                                                                    @request.Status
+                                                                </span>
+                                                            </p>
+                                                            <p><strong>Reported By:</strong> @request.ReportedBy</p>
+                                                            <p><strong>Date Reported:</strong> @request.DateReported.ToString("MMMM dd, yyyy")</p>
+                                                            @if (request.DateResolved.HasValue)
+                                                            {
+                                                                <p><strong>Date Resolved:</strong> @request.DateResolved.Value.ToString("MMMM dd, yyyy")</p>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                    <hr>
+                                                    <p><strong>Description:</strong></p>
+                                                    <p>@request.Description</p>
+                                                    
+                                                    @if (request.UpdateHistory.Count > 0)
+                                                    {
+                                                        <hr>
+                                                        <p><strong>Update History:</strong></p>
+                                                        <div class="update-history">
+                                                            @foreach (var update in request.UpdateHistory)
+                                                            {
+                                                                <div class="alert alert-light py-2">
+                                                                    <small>@update</small>
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- Data Structures Information -->
+    <div class="data-structures-section card p-4">
+        <h4><i class="fas fa-code-branch"></i> Advanced Data Structures</h4>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="fas fa-tree"></i> Binary Search Tree</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Efficient searching of requests by ID with O(log n) complexity.</p>
+                        <p><strong>Count:</strong> @Model.BSTRequests.Count requests</p>
+                        <a asp-controller="ServiceRequest" asp-action="DataStructuresInfo" class="btn btn-sm btn-outline-info">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="fas fa-balance-scale"></i> AVL Tree</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Self-balancing BST for guaranteed O(log n) operations.</p>
+                        <p><strong>Count:</strong> @Model.AVLRequests.Count requests</p>
+                        <a asp-controller="ServiceRequest" asp-action="DataStructuresInfo" class="btn btn-sm btn-outline-success">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .service-requests-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #3498db;
+    }
+
+    .quick-actions {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .priority-queue-section {
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+    }
+
+        .priority-queue-section .table {
+            color: white;
+        }
+
+    .user-requests-section {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .data-structures-section {
+        background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 10px;
+    }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    .update-history .alert {
+        margin-bottom: 0.5rem;
+        border-left: 3px solid #3498db;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        function updateStatus(issueId, newStatus) {
+            if (confirm(`Are you sure you want to mark request #${issueId} as "${newStatus}"?`)) {
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = '@Url.Action("UpdateStatus", "ServiceRequest")';
+                
+                const issueIdInput = document.createElement('input');
+                issueIdInput.type = 'hidden';
+                issueIdInput.name = 'issueId';
+                issueIdInput.value = issueId;
+                
+                const statusInput = document.createElement('input');
+                statusInput.type = 'hidden';
+                statusInput.name = 'newStatus';
+                statusInput.value = newStatus;
+                
+                form.appendChild(issueIdInput);
+                form.appendChild(statusInput);
+                document.body.appendChild(form);
+                
+                form.submit();
+            }
+        }
+    </script>
+}

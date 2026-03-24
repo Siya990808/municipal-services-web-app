@@ -1,0 +1,444 @@
+@model MunicipalServicesWebApp.Controllers.GraphAnalysisViewModel
+@{
+    ViewData["Title"] = "Graph Analysis - Request Dependencies";
+}
+
+<div class="graph-analysis-container">
+    <h2 class="page-title">
+        <i class="fas fa-project-diagram"></i> Graph Analysis
+    </h2>
+
+    <!-- Start Node Selection -->
+    <div class="start-node-section card p-4 mb-4">
+        <h4>Select Start Request for Analysis</h4>
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <select class="form-select" name="issueId" onchange="this.form.submit()">
+                    @foreach (var issue in Model.AllIssues)
+                    {
+                        <option value="@issue.IssueId" selected="@(issue.IssueId == Model.StartIssueId)">
+                            #@issue.IssueId - @issue.Description
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-sync-alt"></i> Analyze
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.StartIssueId > 0)
+    {
+        <!-- Current Request Info -->
+        <div class="current-request card p-3 mb-4">
+            <h5>Analyzing Request #@Model.StartIssueId</h5>
+            @{
+                var currentRequest = Model.AllIssues.FirstOrDefault(i => i.IssueId == Model.StartIssueId);
+            }
+            @if (currentRequest != null)
+            {
+                <p><strong>Description:</strong> @currentRequest.Description</p>
+                <p><strong>Status:</strong> 
+                    <span class="badge bg-@(currentRequest.Status == "Resolved" ? "success" : "primary")">
+                        @currentRequest.Status
+                    </span>
+                </p>
+                <p><strong>Priority:</strong> 
+                    <span class="badge bg-@(currentRequest.Priority == "Emergency" ? "danger" : currentRequest.Priority == "High" ? "warning" : currentRequest.Priority == "Medium" ? "info" : "secondary")">
+                        @currentRequest.Priority
+                    </span>
+                </p>
+            }
+        </div>
+
+        <!-- Add Dependency Form -->
+        <div class="dependency-form card p-4 mb-4">
+            <h5><i class="fas fa-link"></i> Add Dependency</h5>
+            <form asp-controller="ServiceRequest" asp-action="AddDependency" method="post" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">From Request</label>
+                    <input type="number" class="form-control" name="fromIssueId" value="@Model.StartIssueId" readonly />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">To Request</label>
+                    <select class="form-select" name="toIssueId" required>
+                        <option value="">Select a request...</option>
+                        @foreach (var issue in Model.AllIssues.Where(i => i.IssueId != Model.StartIssueId))
+                        {
+                            <option value="@issue.IssueId">#@issue.IssueId - @issue.Description</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-plus"></i> Add Dependency
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Graph Analysis Results -->
+        <div class="analysis-results">
+            <div class="row">
+                <!-- Dependencies -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0"><i class="fas fa-network-wired"></i> Direct Dependencies</h6>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.Dependencies.Count > 0)
+                            {
+                                <p class="text-muted">Request #@Model.StartIssueId depends on:</p>
+                                <ul class="list-group">
+                                    @foreach (var dep in Model.Dependencies)
+                                    {
+                                        <li class="list-group-item">
+                                            <strong>#@dep.IssueId</strong> - @dep.Description
+                                            <br>
+                                            <small class="text-muted">Status: 
+                                                <span class="badge bg-@(dep.Status == "Resolved" ? "success" : "primary")">
+                                                    @dep.Status
+                                                </span>
+                                            </small>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i> No dependencies found for this request.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BFS Results -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0"><i class="fas fa-wave-square"></i> Breadth-First Search (BFS)</h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">Traversal order starting from request #@Model.StartIssueId:</p>
+                            @if (Model.BFSResult.Count > 0)
+                            {
+                                <div class="bfs-order">
+                                    @foreach (var request in Model.BFSResult)
+                                    {
+                                        <span class="badge bg-success me-1 mb-1">#@request.IssueId</span>
+                                    }
+                                </div>
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        <strong>Level-order traversal:</strong> Explores all neighbors at current depth before moving deeper
+                                    </small>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> No connected requests found.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DFS Results -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-warning text-white">
+                            <h6 class="mb-0"><i class="fas fa-sitemap"></i> Depth-First Search (DFS)</h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">Traversal order starting from request #@Model.StartIssueId:</p>
+                            @if (Model.DFSResult.Count > 0)
+                            {
+                                <div class="dfs-order">
+                                    @foreach (var request in Model.DFSResult)
+                                    {
+                                        <span class="badge bg-warning me-1 mb-1">#@request.IssueId</span>
+                                    }
+                                </div>
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        <strong>Depth-first traversal:</strong> Explores as far as possible along each branch before backtracking
+                                    </small>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> No connected requests found.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graph Visualization -->
+            <div class="graph-visualization card p-4 mt-4">
+                <h5><i class="fas fa-project-diagram"></i> Graph Visualization</h5>
+                <div class="graph-container bg-light p-4 rounded">
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-info-circle"></i>
+                        Graph visualization showing request dependencies and relationships.
+                        Each node represents a service request, and edges represent dependencies.
+                    </p>
+                    
+                    <!-- Simple Graph Visualization -->
+                    <div class="simple-graph text-center">
+                        @if (Model.BFSResult.Count > 0)
+                        {
+                            <div class="graph-level mb-4">
+                                <h6>Connected Requests Graph</h6>
+                                <div class="d-flex flex-wrap justify-content-center align-items-center">
+                                    @foreach (var request in Model.BFSResult)
+                                    {
+                                        <div class="node-container mb-3 mx-2">
+                                            <div class="node p-3 rounded shadow-sm 
+                                                        @(request.IssueId == Model.StartIssueId ? "bg-primary text-white" : "bg-white") 
+                                                        border @(request.IssueId == Model.StartIssueId ? "border-primary" : "border-secondary")">
+                                                <div class="node-id fw-bold">#@request.IssueId</div>
+                                                <div class="node-status small">
+                                                    <span class="badge bg-@(request.Status == "Resolved" ? "success" : "primary")">
+                                                        @request.Status
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            @if (request != Model.BFSResult.Last())
+                                            {
+                                                <div class="connection-arrow text-center">↓</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        
+                        <!-- Legend -->
+                        <div class="graph-legend mt-4">
+                            <div class="row justify-content-center">
+                                <div class="col-auto">
+                                    <div class="d-flex align-items-center">
+                                        <div class="legend-color bg-primary me-2" style="width: 20px; height: 20px; border-radius: 50%;"></div>
+                                        <span>Start Node</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="d-flex align-items-center">
+                                        <div class="legend-color bg-white border border-secondary me-2" style="width: 20px; height: 20px; border-radius: 50%;"></div>
+                                        <span>Connected Node</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="d-flex align-items-center">
+                                        <div class="legend-arrow me-2">↓</div>
+                                        <span>Dependency</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graph Algorithm Explanation -->
+            <div class="algorithm-explanation card p-4 mt-4">
+                <h5><i class="fas fa-brain"></i> Graph Algorithm Details</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">Breadth-First Search (BFS)</h6>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Time Complexity:</strong> O(V + E)</p>
+                                <p><strong>Space Complexity:</strong> O(V)</p>
+                                <p><strong>Use Case:</strong> Finding shortest path, level-order traversal</p>
+                                <p><strong>Implementation:</strong> Uses Queue data structure</p>
+                                <div class="code-snippet bg-light p-2 rounded mt-2">
+                                    <small>
+                                        queue.Enqueue(startNode)<br>
+                                        while queue not empty:<br>
+                                        &nbsp;&nbsp;current = queue.Dequeue()<br>
+                                        &nbsp;&nbsp;visit current<br>
+                                        &nbsp;&nbsp;enqueue all neighbors
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-warning text-white">
+                                <h6 class="mb-0">Depth-First Search (DFS)</h6>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Time Complexity:</strong> O(V + E)</p>
+                                <p><strong>Space Complexity:</strong> O(V)</p>
+                                <p><strong>Use Case:</strong> Path finding, cycle detection</p>
+                                <p><strong>Implementation:</strong> Uses Stack (recursive call stack)</p>
+                                <div class="code-snippet bg-light p-2 rounded mt-2">
+                                    <small>
+                                        function DFS(node):<br>
+                                        &nbsp;&nbsp;visit node<br>
+                                        &nbsp;&nbsp;for each neighbor:<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;if not visited:<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DFS(neighbor)
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Please select a request to analyze its dependencies and relationships.
+        </div>
+    }
+
+    <div class="text-center mt-4">
+        <a asp-controller="ServiceRequest" asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <a asp-controller="ServiceRequest" asp-action="DataStructuresInfo" class="btn btn-info ms-2">
+            <i class="fas fa-code-branch"></i> Data Structures Info
+        </a>
+    </div>
+</div>
+
+<style>
+    .graph-analysis-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #3498db;
+    }
+
+    .start-node-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+    }
+
+    .dependency-form {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .graph-visualization {
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .algorithm-explanation {
+        background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .card {
+        transition: transform 0.3s ease;
+        border-radius: 10px;
+    }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+    .node {
+        transition: all 0.3s ease;
+        min-width: 80px;
+    }
+
+        .node:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+    .connection-arrow {
+        font-size: 1.5rem;
+        color: #6c757d;
+        margin: 0.5rem 0;
+    }
+
+    .graph-level {
+        position: relative;
+    }
+
+    .node-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .legend-color, .legend-arrow {
+        display: inline-block;
+    }
+
+    .code-snippet {
+        font-family: 'Courier New', monospace;
+        font-size: 0.85rem;
+        border-left: 3px solid #3498db;
+    }
+
+    .simple-graph {
+        position: relative;
+    }
+
+    .graph-legend {
+        background: rgba(255,255,255,0.8);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Add any interactive graph functionality here
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to nodes
+            const nodes = document.querySelectorAll('.node');
+            nodes.forEach(node => {
+                node.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.1)';
+                    this.style.boxShadow = '0 6px 12px rgba(0,0,0,0.15)';
+                });
+                
+                node.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                    this.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+                });
+            });
+
+            // Auto-submit form when selection changes
+            const issueSelect = document.querySelector('select[name="issueId"]');
+            if (issueSelect) {
+                issueSelect.addEventListener('change', function() {
+                    this.form.submit();
+                });
+            }
+        });
+    </script>
+}

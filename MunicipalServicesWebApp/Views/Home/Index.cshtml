@@ -1,0 +1,164 @@
+﻿@{
+    ViewData["Title"] = "Municipal Services Portal";
+}
+
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="hero-title">Welcome to Your Municipal Services Portal</h1>
+                <p class="hero-subtitle">Connecting Citizens with Local Government Services</p>
+                <p class="hero-description">
+                    Our platform provides residents with a comprehensive suite of tools to engage with municipal services, 
+                    stay informed about local events, and track service requests efficiently.
+                </p>
+                
+                <div class="hero-features">
+                    <div class="feature-item">
+                        <i class="fas fa-exclamation-circle feature-icon"></i>
+                        <span>Report & Track Service Issues</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-calendar-alt feature-icon"></i>
+                        <span>Discover Local Events & Announcements</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-bell feature-icon"></i>
+                        <span>Receive Priority Notifications</span>
+                    </div>
+                </div>
+
+                <div class="hero-actions mt-4">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-lg me-3">
+                            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg me-3">
+                            <i class="fas fa-sign-in-alt"></i> Login to Get Started
+                        </a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-user-plus"></i> Register
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image">
+                    <img src="https://via.placeholder.com/500x300/667eea/ffffff?text=Municipal+Services" 
+                         alt="Municipal Services" class="img-fluid rounded shadow">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="services-section mt-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Our Services</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="service-card card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-exclamation-triangle service-icon text-warning"></i>
+                        <h4 class="service-title">Report Issues</h4>
+                        <p class="service-description">
+                            Report municipal issues like sanitation problems, road repairs, or utility concerns quickly and easily.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="service-card card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-check service-icon text-primary"></i>
+                        <h4 class="service-title">Events & Announcements</h4>
+                        <p class="service-description">
+                            Stay updated with local events, community meetings, and important municipal announcements.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="service-card card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-tasks service-icon text-success"></i>
+                        <h4 class="service-title">Track Requests</h4>
+                        <p class="service-description">
+                            Monitor the status of your service requests and get real-time updates on progress.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4rem 0;
+        margin: -2rem -1.5rem 2rem -1.5rem;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.9;
+    }
+
+    .hero-description {
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        opacity: 0.8;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+
+    .feature-icon {
+        width: 30px;
+        margin-right: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .service-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 10px;
+    }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+    .service-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .service-title {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+    }
+
+    .service-description {
+        color: #6c757d;
+    }
+</style>
+

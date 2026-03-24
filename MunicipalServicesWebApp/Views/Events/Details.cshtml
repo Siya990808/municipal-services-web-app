@@ -1,0 +1,178 @@
+@model MunicipalServicesWebApp.Models.Event
+@{
+    ViewData["Title"] = "Event Details";
+}
+
+<div class="event-details-container">
+    <div class="card shadow-lg">
+        <div class="card-header bg-gradient text-white p-4">
+            <h2 class="mb-0">
+                <i class="fas fa-calendar-check"></i> @Model.Title
+            </h2>
+        </div>
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="event-info">
+                        <h4 class="text-primary mb-3">Event Information</h4>
+
+                        <div class="info-item mb-3">
+                            <i class="fas fa-tag text-info"></i>
+                            <strong>Category:</strong>
+                            <span class="badge bg-info text-dark ms-2">@Model.Category</span>
+                        </div>
+
+                        <div class="info-item mb-3">
+                            <i class="fas fa-calendar text-primary"></i>
+                            <strong>Date:</strong>
+                            <span class="ms-2">@Model.Date.ToString("dddd, MMMM dd, yyyy")</span>
+                        </div>
+
+                        <div class="info-item mb-3">
+                            <i class="fas fa-clock text-success"></i>
+                            <strong>Time:</strong>
+                            <span class="ms-2">@Model.Date.ToString("hh:mm tt")</span>
+                        </div>
+
+                        <div class="info-item mb-3">
+                            <i class="fas fa-map-marker-alt text-danger"></i>
+                            <strong>Location:</strong>
+                            <span class="ms-2">@Model.Location</span>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h4 class="text-primary mb-3">Description</h4>
+                        <p class="lead">@Model.Description</p>
+
+                        @if (Model.Tags != null && Model.Tags.Count > 0)
+                        {
+                            <hr class="my-4" />
+                            <h5 class="text-primary mb-3">Tags</h5>
+                            <div class="tags">
+                                @foreach (var tag in Model.Tags)
+                                {
+                                    <span class="badge bg-secondary me-2 mb-2 p-2">#@tag</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title text-center mb-3">
+                                <i class="fas fa-info-circle"></i> Quick Info
+                            </h5>
+                            <div class="quick-info">
+                                <p class="mb-2">
+                                    <i class="fas fa-hashtag"></i>
+                                    <strong>Event ID:</strong> #@Model.EventId
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-hourglass-half"></i>
+                                    <strong>Days Until:</strong>
+                                    @{
+                                        var daysUntil = (Model.Date.Date - DateTime.Now.Date).Days;
+                                        if (daysUntil < 0)
+                                        {
+                                            <span class="text-muted">Event has passed</span>
+                                        }
+                                        else if (daysUntil == 0)
+                                        {
+                                            <span class="text-success fw-bold">TODAY!</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-primary fw-bold">@daysUntil days</span>
+                                        }
+                                    }
+                                </p>
+                            </div>
+
+                            <hr />
+
+                            <div class="action-buttons mt-3">
+                                <a asp-controller="Events" asp-action="Index"
+                                   class="btn btn-primary w-100 mb-2">
+                                    <i class="fas fa-arrow-left"></i> Back to Events
+                                </a>
+                                <button class="btn btn-success w-100 mb-2" onclick="shareEvent()">
+                                    <i class="fas fa-share-alt"></i> Share Event
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .event-details-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+    }
+
+    .bg-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .info-item {
+        padding: 10px;
+        border-left: 3px solid #3498db;
+        background: #f8f9fa;
+        border-radius: 5px;
+    }
+
+        .info-item i {
+            width: 25px;
+            text-align: center;
+        }
+
+    .tags .badge {
+        font-size: 0.9rem;
+    }
+
+    .quick-info {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+
+    .action-buttons .btn {
+        border-radius: 8px;
+        font-weight: 500;
+        transition: transform 0.2s;
+    }
+
+        .action-buttons .btn:hover {
+            transform: scale(1.05);
+        }
+</style>
+
+@section Scripts {
+    <script>
+        function shareEvent() {
+            const eventTitle = '@Model.Title';
+            const eventDate = '@Model.Date.ToString("MMMM dd, yyyy")';
+            const eventLocation = '@Model.Location';
+
+            const shareText = `Check out this event: ${eventTitle} on ${eventDate} at ${eventLocation}`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: eventTitle,
+                    text: shareText,
+                    url: window.location.href
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                navigator.clipboard.writeText(shareText + ' - ' + window.location.href);
+                alert('Event details copied to clipboard!');
+            }
+        }
+    </script>
+}

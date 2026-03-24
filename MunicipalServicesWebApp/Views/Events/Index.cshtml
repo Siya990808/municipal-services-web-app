@@ -1,0 +1,424 @@
+@model MunicipalServicesWebApp.Controllers.EventsViewModel
+@{
+    ViewData["Title"] = "Local Events and Announcements";
+}
+
+<div class="events-container">
+    <h2 class="page-title">
+        <i class="fas fa-calendar-alt"></i> Local Events and Announcements
+    </h2>
+
+    <!-- Quick Search Bar -->
+    <div class="search-bar-section card p-3 mb-4">
+        <h5><i class="fas fa-search"></i> Quick Search</h5>
+        <form asp-controller="Events" asp-action="QuickSearch" method="post" class="d-flex">
+            <input type="text" class="form-control me-2" name="searchTerm" 
+                   placeholder="Search events and announcements..." value="@Model.SearchTerm" required />
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-section card p-4 mb-4">
+        <h4 class="mb-3"><i class="fas fa-filter"></i> Advanced Search</h4>
+        <form asp-controller="Events" asp-action="Search" method="post">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="All" selected>All Categories</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <option value="@cat" selected="@(Model.SelectedCategory == cat)">@cat</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="startDate" class="form-label">Start Date</label>
+                    <input type="date" class="form-control" id="startDate" name="startDate"
+                           value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="endDate" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="endDate" name="endDate"
+                           value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-2 mb-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        @if (ViewBag.SearchPerformed != null && ViewBag.SearchPerformed)
+        {
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle"></i> 
+                @if (ViewBag.IsQuickSearch != null && ViewBag.IsQuickSearch)
+                {
+                    <text>Found <strong>@Model.Events.Count</strong> event(s) matching "<strong>@Model.SearchTerm</strong>".</text>
+                }
+                else
+                {
+                    <text>Found <strong>@Model.Events.Count</strong> event(s) matching your search.</text>
+                }
+                <a asp-action="Index" class="btn btn-sm btn-outline-primary ms-2">Clear Search</a>
+            </div>
+        }
+    </div>
+
+    <!-- Active Announcements Section -->
+    @if (Model.Announcements != null && Model.Announcements.Count > 0)
+    {
+        <div class="announcements-section card p-4 mb-4">
+            <h4 class="mb-3"><i class="fas fa-bullhorn"></i> Important Announcements</h4>
+            <div class="announcements-list">
+                @foreach (var announcement in Model.Announcements)
+                {
+                    var urgencyClass = announcement.IsUrgent ? "danger" : "info";
+                    <div class="announcement-card alert alert-@urgencyClass">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5 class="alert-heading">
+                                    @if (announcement.IsUrgent)
+                                    {
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-info-circle"></i>
+                                    }
+                                    @announcement.Title
+                                    <span class="badge bg-dark ms-2">@announcement.AnnouncementType</span>
+                                </h5>
+                                <p class="mb-1">@announcement.Description</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-map-marker-alt"></i> @announcement.Location
+                                    | <i class="fas fa-clock"></i> Posted: @announcement.Date.ToString("MMM dd, yyyy")
+                                    @if (announcement.ExpiryDate.HasValue)
+                                    {
+                                        <text>| Expires: @announcement.ExpiryDate.Value.ToString("MMM dd, yyyy")</text>
+                                    }
+                                </small>
+                            </div>
+                            <a asp-controller="Events" asp-action="Details" asp-route-id="@announcement.EventId"
+                               class="btn btn-sm btn-outline-@urgencyClass ms-3">Details</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Recommendations Section -->
+    @if (Model.Recommendations != null && Model.Recommendations.Count > 0)
+    {
+        <div class="recommendations-section card p-3 mb-4">
+            <h5><i class="fas fa-lightbulb"></i> Recommended for You</h5>
+            <p class="text-muted small mb-2">Based on your search history</p>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var recommendation in Model.Recommendations)
+                {
+                    <form asp-controller="Events" asp-action="QuickSearch" method="post" class="d-inline">
+                        <input type="hidden" name="searchTerm" value="@recommendation" />
+                        <button type="submit" class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-star"></i> @recommendation
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Priority Queue - Urgent Event Notifications -->
+    @if (Model.PriorityNotifications != null && Model.PriorityNotifications.Count > 0)
+    {
+        <div class="priority-notifications-section card p-3 mb-4">
+            <h5><i class="fas fa-bell"></i> Urgent Event Notifications</h5>
+            <p class="text-muted small mb-2">Events happening soon</p>
+            <div class="notifications-list">
+                @foreach (var notification in Model.PriorityNotifications)
+                {
+                    var urgencyClass = notification.UrgencyLevel switch
+                    {
+                        "Critical" => "danger",
+                        "High" => "warning",
+                        "Medium" => "info",
+                        _ => "secondary"
+                    };
+
+                    <div class="alert alert-@urgencyClass alert-dismissible fade show mb-2" role="alert">
+                        <strong>
+                            @if (notification.UrgencyLevel == "Critical")
+                            {
+                                <i class="fas fa-exclamation-triangle"></i>
+                            }
+                            else if (notification.UrgencyLevel == "High")
+                            {
+                                <i class="fas fa-exclamation-circle"></i>
+                            }
+                            else
+                            {
+                                <i class="fas fa-info-circle"></i>
+                            }
+                            @notification.UrgencyLevel Priority:
+                        </strong>
+                        @notification.Event.Title -
+                        <span class="badge bg-dark">@notification.DaysUntilEvent day(s) away</span>
+                        <a asp-controller="Events" asp-action="Details" asp-route-id="@notification.Event.EventId"
+                           class="alert-link ms-2">View Details</a>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+            </div>
+            <div class="text-end mt-2">
+                <a asp-controller="Events" asp-action="Notifications" class="btn btn-sm btn-primary">
+                    <i class="fas fa-list"></i> View All Notifications
+                </a>
+            </div>
+        </div>
+    }
+
+    <!-- Stack - Search History with Undo -->
+    @if (Model.SearchHistoryCount > 0)
+    {
+        <div class="search-history-section card p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Search History</h5>
+                <form asp-controller="Events" asp-action="UndoSearch" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-warning">
+                        <i class="fas fa-undo"></i> Undo Last Search
+                    </button>
+                </form>
+            </div>
+            <div class="history-list">
+                @{
+                    int historyIndex = 1;
+                    foreach (var search in Model.SearchHistory)
+                    {
+                        if (historyIndex > 5) break; // Show only last 5
+
+                        <div class="history-item p-2 mb-1 bg-light rounded">
+                            <span class="badge bg-secondary">@historyIndex</span>
+                            @if (search.SearchType == "Text")
+                            {
+                                <strong>Text Search:</strong> @search.Category
+                            }
+                            else
+                            {
+                                <strong>Category:</strong> @(string.IsNullOrEmpty(search.Category) || search.Category == "All" ? "All Categories" : search.Category)
+                                @if (search.StartDate.HasValue || search.EndDate.HasValue)
+                                {
+                                    <span class="ms-2">
+                                        <i class="fas fa-calendar"></i>
+                                        @if (search.StartDate.HasValue)
+                                        {
+                                            @search.StartDate.Value.ToString("MMM dd")
+                                        }
+                                        @if (search.StartDate.HasValue && search.EndDate.HasValue)
+                                        {
+                                            <span> - </span>
+                                        }
+                                        @if (search.EndDate.HasValue)
+                                        {
+                                            @search.EndDate.Value.ToString("MMM dd")
+                                        }
+                                    </span>
+                                }
+                            }
+                            <span class="text-muted small ms-2">@search.SearchTime.ToString("HH:mm:ss")</span>
+                        </div>
+                        historyIndex++;
+                    }
+                }
+            </div>
+            <small class="text-muted">Total searches in history: @Model.SearchHistoryCount</small>
+        </div>
+    }
+
+    <!-- Events Display Section -->
+    <div class="events-display">
+        @if (Model.Events == null || Model.Events.Count == 0)
+        {
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                <h4>No Events Found</h4>
+                <p>There are no events matching your criteria. Please try a different search.</p>
+            </div>
+        }
+        else
+        {
+            <h4 class="mb-4"><i class="fas fa-calendar-check"></i> Upcoming Events (@Model.Events.Count(e => e.Type == "Event"))</h4>
+            <div class="row">
+                @foreach (var ev in Model.Events.Where(e => e.Type == "Event"))
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="event-card card h-100 shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-calendar-check"></i> @ev.Title
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="event-meta mb-3">
+                                    <span class="badge bg-info text-dark mb-2">
+                                        <i class="fas fa-tag"></i> @ev.Category
+                                    </span>
+                                    <p class="mb-1">
+                                        <i class="fas fa-clock text-primary"></i>
+                                        <strong>@ev.Date.ToString("dddd, MMMM dd, yyyy")</strong>
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-map-marker-alt text-danger"></i>
+                                        @ev.Location
+                                    </p>
+                                </div>
+                                <p class="card-text">@ev.Description</p>
+
+                                @if (ev.Tags != null && ev.Tags.Count > 0)
+                                {
+                                    <div class="tags mt-2">
+                                        @foreach (var tag in ev.Tags)
+                                        {
+                                            <span class="badge bg-secondary me-1">#@tag</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="card-footer bg-light">
+                                <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.EventId"
+                                   class="btn btn-sm btn-outline-primary w-100">
+                                    <i class="fas fa-info-circle"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .events-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #3498db;
+    }
+
+    .search-bar-section {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .search-section {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .announcements-section {
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+    }
+
+    .announcement-card {
+        margin-bottom: 1rem;
+        border: none;
+        border-radius: 8px;
+    }
+
+    .recommendations-section {
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .priority-notifications-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+    }
+
+        .priority-notifications-section .text-muted {
+            color: #e0e0e0 !important;
+        }
+
+    .notifications-list .alert {
+        margin-bottom: 0.5rem;
+    }
+
+    .search-history-section {
+        background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .history-item {
+        border-left: 3px solid #667eea;
+        transition: transform 0.2s;
+    }
+
+        .history-item:hover {
+            transform: translateX(5px);
+            background: white !important;
+        }
+
+    .event-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
+        }
+
+        .event-card .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        }
+
+    .event-meta {
+        border-left: 3px solid #3498db;
+        padding-left: 10px;
+    }
+
+    .tags .badge {
+        font-size: 0.75rem;
+    }
+
+    .form-select, .form-control {
+        border-radius: 8px;
+    }
+
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Set minimum date to today for date inputs
+        document.addEventListener('DOMContentLoaded', function () {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').setAttribute('min', today);
+            document.getElementById('endDate').setAttribute('min', today);
+        });
+    </script>
+}

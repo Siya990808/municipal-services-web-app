@@ -1,0 +1,480 @@
+﻿@{
+    ViewBag.Title = "Report Issues - Durban Municipality";
+}
+
+<div class="form-container">
+    <h2>Report an Issue - Durban Municipality</h2>
+    <p class="text-muted mb-4">This service is for issues within the eThekwini Metropolitan Municipality area only.</p>
+
+    <form asp-controller="Account" asp-action="ReportIssues" method="post" enctype="multipart/form-data" id="issueForm">
+
+        <!-- Durban Location Section -->
+        <div class="location-section card p-4 mb-4">
+            <h4><i class="fas fa-map-marker-alt"></i> Location in Durban</h4>
+            
+            <div class="form-group">
+                <label for="suburb">Suburb/Area in Durban *</label>
+                <select class="form-control" id="suburb" name="Suburb" required>
+                    <option value="">Select a Durban suburb</option>
+                    <optgroup label="Central Durban">
+                        <option value="Berea">Berea</option>
+                        <option value="CBD">Central Business District (CBD)</option>
+                        <option value="Greyville">Greyville</option>
+                        <option value="Morningside">Morningside</option>
+                        <option value="Musgrave">Musgrave</option>
+                        <option value="Stamford Hill">Stamford Hill</option>
+                    </optgroup>
+                    <optgroup label="North Durban">
+                        <option value="Durban North">Durban North</option>
+                        <option value="Glenashley">Glenashley</option>
+                        <option value="La Lucia">La Lucia</option>
+                        <option value="Umhlanga">Umhlanga</option>
+                        <option value="Umdloti">Umdloti</option>
+                    </optgroup>
+                    <optgroup label="South Durban">
+                        <option value="Amanzimtoti">Amanzimtoti</option>
+                        <option value="Isipingo">Isipingo</option>
+                        <option value="Merebank">Merebank</option>
+                        <option value="Wentworth">Wentworth</option>
+                    </optgroup>
+                    <optgroup label="West Durban">
+                        <option value="Chatsworth">Chatsworth</option>
+                        <option value="Clermont">Clermont</option>
+                        <option value="KwaMashu">KwaMashu</option>
+                        <option value="Newlands">Newlands</option>
+                        <option value="Phoenix">Phoenix</option>
+                    </optgroup>
+                    <optgroup label="Coastal Areas">
+                        <option value="Beachfront">Beachfront</option>
+                        <option value="Bluff">Bluff</option>
+                        <option value="Point">Point Area</option>
+                        <option value="Suncoast">Suncoast</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <label for="streetAddress">Street Address *</label>
+                        <input type="text" class="form-control" id="streetAddress" name="StreetAddress" 
+                               placeholder="e.g., 123 Smith Street, Florida Road, etc." required />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="ward">Ward Number *</label>
+                        <select class="form-control" id="ward" name="Ward" required>
+                            <option value="">Select Ward</option>
+                            @for (int i = 1; i <= 110; i++)
+                            {
+                                <option value="@i">Ward @i</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Durban-specific Landmarks -->
+            <div class="form-group">
+                <label for="landmark">Nearest Durban Landmark (Optional)</label>
+                <select class="form-control" id="landmark" name="Landmark">
+                    <option value="">Select nearest landmark</option>
+                    <option value="Moses Mabhida Stadium">Moses Mabhida Stadium</option>
+                    <option value="Durban City Hall">Durban City Hall</option>
+                    <option value="uShaka Marine World">uShaka Marine World</option>
+                    <option value="Durban Beachfront">Durban Beachfront</option>
+                    <option value="Suncoast Casino">Suncoast Casino</option>
+                    <option value="Durban Botanic Gardens">Durban Botanic Gardens</option>
+                    <option value="Victoria Street Market">Victoria Street Market</option>
+                    <option value="Durban Harbour">Durban Harbour</option>
+                    <option value="King Shaka Airport">King Shaka Airport</option>
+                    <option value="Durban University of Technology">DUT</option>
+                    <option value="University of KwaZulu-Natal">UKZN</option>
+                    <option value="Addington Hospital">Addington Hospital</option>
+                    <option value="King Edward Hospital">King Edward Hospital</option>
+                    <option value="Other">Other (specify in description)</option>
+                </select>
+            </div>
+
+            <!-- GPS for Durban Area -->
+            <div class="gps-section mt-3">
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="enableGPS" />
+                    <label class="form-check-label" for="enableGPS">
+                        <i class="fas fa-crosshairs"></i> Include GPS Coordinates (Optional)
+                    </label>
+                    <small class="text-muted d-block">Helps our teams locate the issue precisely within Durban</small>
+                </div>
+
+                <div class="row" id="gpsFields" style="display: none;">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="latitude">Latitude</label>
+                            <input type="number" class="form-control" id="latitude" name="Latitude" 
+                                   step="any" placeholder="e.g., -29.8587" min="-30" max="-29" />
+                            <small class="text-muted">Durban range: -30.0 to -29.0</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="longitude">Longitude</label>
+                            <input type="number" class="form-control" id="longitude" name="Longitude" 
+                                   step="any" placeholder="e.g., 31.0218" min="30" max="31.5" />
+                            <small class="text-muted">Durban range: 30.0 to 31.5</small>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="getLocation">
+                            <i class="fas fa-location-arrow"></i> Get Current Location in Durban
+                        </button>
+                        <small class="text-muted ms-2">Verify you're in the Durban area</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issue Details Section -->
+        <div class="issue-details-section card p-4 mb-4">
+            <h4><i class="fas fa-exclamation-circle"></i> Issue Details</h4>
+
+            <div class="form-group">
+                <label for="category">Issue Category *</label>
+                <select class="form-control" id="category" name="Category" required>
+                    <option value="">Select a category</option>
+                    <optgroup label="Water & Sanitation">
+                        <option value="Water Outage">Water Supply Interruption</option>
+                        <option value="Water Leak">Water Pipe Leak</option>
+                        <option value="Sewage Blockage">Sewage Blockage/Overflow</option>
+                        <option value="Drainage Issues">Stormwater Drainage</option>
+                    </optgroup>
+                    <optgroup label="Roads & Infrastructure">
+                        <option value="Potholes">Potholes</option>
+                        <option value="Road Damage">Road Surface Damage</option>
+                        <option value="Traffic Lights">Faulty Traffic Lights</option>
+                        <option value="Road Signs">Missing/Damaged Road Signs</option>
+                    </optgroup>
+                    <optgroup label="Waste Management">
+                        <option value="Missed Collection">Missed Refuse Collection</option>
+                        <option value="Illegal Dumping">Illegal Dumping</option>
+                        <option value="Bin Issues">Damaged/Missing Bins</option>
+                        <option value="Recycling">Recycling Collection Issues</option>
+                    </optgroup>
+                    <optgroup label="Public Facilities">
+                        <option value="Parks Maintenance">Parks & Recreation Facilities</option>
+                        <option value="Public Toilets">Public Toilets</option>
+                        <option value="Street Lights">Street Light Outages</option>
+                        <option value="Community Halls">Community Halls</option>
+                    </optgroup>
+                    <optgroup label="Environmental Issues">
+                        <option value="Beach Erosion">Beach & Coastal Erosion</option>
+                        <option value="Water Pollution">River/Beach Pollution</option>
+                        <option value="Air Quality">Air Quality Concerns</option>
+                        <option value="Invasive Plants">Invasive Alien Plants</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Detailed Description *</label>
+                <textarea class="form-control" id="description" name="Description" rows="4" 
+                          placeholder="Please provide a detailed description of the issue within Durban municipality..." required></textarea>
+                <small class="text-muted">Include specific location details and any safety concerns for Durban residents</small>
+            </div>
+
+            <div class="form-group">
+                <label for="urgency">Urgency Level *</label>
+                <select class="form-control" id="urgency" name="Urgency" required>
+                    <option value="Low">Low - Routine maintenance needed</option>
+                    <option value="Medium" selected>Medium - Needs attention within 48 hours</option>
+                    <option value="High">High - Significant impact on Durban residents</option>
+                    <option value="Emergency">Emergency - Immediate danger to public safety</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Media Attachment Section -->
+        <div class="media-section card p-4 mb-4">
+            <h4><i class="fas fa-camera"></i> Evidence & Documentation</h4>
+            <p class="text-muted">Help us address the issue faster with photos or documents</p>
+
+            <div class="form-group">
+                <label for="attachment">Upload Photos of the Issue</label>
+                <input type="file" class="form-control" id="attachment" name="Attachment" 
+                       accept="image/*" multiple />
+                <small class="text-muted">Upload clear photos showing the issue location in Durban (max 5 files)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="additionalInfo">Additional Information for Durban Municipality</label>
+                <textarea class="form-control" id="additionalInfo" name="AdditionalInfo" rows="2" 
+                          placeholder="Any other information that would help Durban municipal teams..."></textarea>
+            </div>
+        </div>
+
+        <!-- Durban Municipality Info -->
+        <div class="municipality-info card p-3 mb-4 bg-light">
+            <h6><i class="fas fa-info-circle"></i> About eThekwini Municipality Services</h6>
+            <p class="mb-1"><strong>Service Area:</strong> eThekwini Metropolitan Municipality (Durban and surrounding areas)</p>
+            <p class="mb-1"><strong>Contact Emergency Services:</strong> 031 361 0000</p>
+            <p class="mb-0"><strong>After-hours Emergencies:</strong> 031 361 0000</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-section card p-4 mb-4">
+            <h4><i class="fas fa-tasks"></i> Report Completion</h4>
+            <div class="progress mb-3" style="height: 25px;">
+                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                     role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                    <span id="progressText">0% Complete</span>
+                </div>
+            </div>
+            <div id="progressSteps" class="text-center">
+                <small class="text-muted">Complete all required fields to submit your Durban municipal issue report</small>
+            </div>
+        </div>
+
+        <!-- Submit Section -->
+        <div class="submit-section text-center">
+            <button type="submit" class="pattern-btn btn-lg mb-3" id="submitBtn">
+                <i class="fas fa-paper-plane"></i> Submit to Durban Municipality
+            </button>
+            <br />
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Durban-specific GPS validation
+        document.getElementById('enableGPS').addEventListener('change', function() {
+            const gpsFields = document.getElementById('gpsFields');
+            gpsFields.style.display = this.checked ? 'block' : 'none';
+        });
+
+        document.getElementById('getLocation').addEventListener('click', function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // Check if location is within Durban area
+                        if (lat >= -30.0 && lat <= -29.0 && lng >= 30.0 && lng <= 31.5) {
+                            document.getElementById('latitude').value = lat.toFixed(6);
+                            document.getElementById('longitude').value = lng.toFixed(6);
+                            updateProgress();
+                            showAlert('success', 'Durban location detected successfully!');
+                        } else {
+                            showAlert('warning', 'You appear to be outside Durban municipality area. Please verify your location.');
+                        }
+                    },
+                    function(error) {
+                        let message = 'Unable to retrieve your location. ';
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                message += 'Please allow location access or enter coordinates manually.';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                message += 'Location information unavailable.';
+                                break;
+                            case error.TIMEOUT:
+                                message += 'Location request timed out.';
+                                break;
+                        }
+                        showAlert('danger', message);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 60000
+                    }
+                );
+            } else {
+                showAlert('warning', 'Geolocation is not supported by your browser. Please enter coordinates manually.');
+            }
+        });
+
+        // Validate GPS coordinates for Durban area
+        function validateDurbanCoordinates(lat, lng) {
+            return (lat >= -30.0 && lat <= -29.0 && lng >= 30.0 && lng <= 31.5);
+        }
+
+        document.getElementById('latitude').addEventListener('blur', function() {
+            const lat = parseFloat(this.value);
+            if (!isNaN(lat) && (lat < -30 || lat > -29)) {
+                showAlert('warning', 'Latitude appears outside Durban area. Please verify.');
+            }
+        });
+
+        document.getElementById('longitude').addEventListener('blur', function() {
+            const lng = parseFloat(this.value);
+            if (!isNaN(lng) && (lng < 30 || lng > 31.5)) {
+                showAlert('warning', 'Longitude appears outside Durban area. Please verify.');
+            }
+        });
+
+        // Auto-populate ward based on suburb (simplified mapping)
+        const suburbWardMap = {
+            'Berea': '28', 'CBD': '29', 'Greyville': '30', 'Morningside': '31',
+            'Musgrave': '32', 'Stamford Hill': '33', 'Durban North': '34',
+            'Glenashley': '35', 'La Lucia': '36', 'Umhlanga': '37', 'Umdloti': '38',
+            'Amanzimtoti': '95', 'Isipingo': '96', 'Merebank': '97', 'Wentworth': '98',
+            'Chatsworth': '70', 'Clermont': '71', 'KwaMashu': '72', 'Newlands': '73',
+            'Phoenix': '74', 'Beachfront': '39', 'Bluff': '40', 'Point': '41', 'Suncoast': '42'
+        };
+
+        document.getElementById('suburb').addEventListener('change', function() {
+            const wardSelect = document.getElementById('ward');
+            const selectedSuburb = this.value;
+            
+            if (suburbWardMap[selectedSuburb] && !wardSelect.value) {
+                wardSelect.value = suburbWardMap[selectedSuburb];
+                updateProgress();
+            }
+        });
+
+        // Progress tracking
+        function updateProgress() {
+            const form = document.getElementById('issueForm');
+            const requiredFields = form.querySelectorAll('[required]');
+            const filledFields = Array.from(requiredFields).filter(field => field.value.trim() !== '');
+            const progress = (filledFields.length / requiredFields.length) * 100;
+            
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            progressBar.style.width = progress + '%';
+            progressBar.setAttribute('aria-valuenow', progress);
+            progressText.textContent = Math.round(progress) + '% Complete';
+
+            // Update colors
+            if (progress < 50) {
+                progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-warning';
+            } else if (progress < 100) {
+                progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-info';
+            } else {
+                progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-success';
+                progressText.innerHTML = '<i class="fas fa-check"></i> Ready for Durban Municipality';
+            }
+
+            // Update steps
+            const progressSteps = document.getElementById('progressSteps');
+            if (progress < 33) {
+                progressSteps.innerHTML = '<small class="text-muted">Start with Durban location details</small>';
+            } else if (progress < 66) {
+                progressSteps.innerHTML = '<small class="text-muted">Now describe the municipal issue</small>';
+            } else if (progress < 100) {
+                progressSteps.innerHTML = '<small class="text-muted">Add any evidence for Durban teams</small>';
+            } else {
+                progressSteps.innerHTML = '<small class="text-success"><i class="fas fa-check-circle"></i> Ready to submit to eThekwini Municipality</small>';
+            }
+        }
+
+        // Alert function
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show mt-3`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.form-container').insertBefore(alertDiv, document.querySelector('form'));
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Add event listeners
+        document.querySelectorAll('#issueForm input, #issueForm select, #issueForm textarea').forEach(field => {
+            field.addEventListener('input', updateProgress);
+            field.addEventListener('change', updateProgress);
+        });
+
+        // Form submission
+        document.getElementById('issueForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting to Durban Municipality...';
+            
+            // Animate progress
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                } else {
+                    width += 2;
+                    document.getElementById('progressBar').style.width = width + '%';
+                }
+            }, 30);
+        });
+
+        // Initialize progress
+        document.addEventListener('DOMContentLoaded', updateProgress);
+    </script>
+
+    <style>
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .location-section {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border: none;
+            border-radius: 10px;
+        }
+
+        .issue-details-section {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .media-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .progress-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: none;
+            border-radius: 10px;
+        }
+
+        .pattern-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .pattern-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .municipality-info {
+            border-left: 4px solid #e74c3c;
+        }
+
+        optgroup {
+            font-weight: bold;
+        }
+
+        optgroup option {
+            font-weight: normal;
+            padding-left: 20px;
+        }
+    </style>
+}
